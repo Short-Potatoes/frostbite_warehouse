@@ -27,7 +27,10 @@ CREATE TABLE routes (
     from_id UUID NOT NULL REFERENCES location(id) ON DELETE CASCADE, -- need to write trigger
     to_id UUID NOT NULL REFERENCES location(id) ON DELETE CASCADE,
     capacity NUMERIC NOT NULL CHECK (capacity > 0),
-    min_shipment NUMERIC NOT NULL CHECK (min_shipment >= 0)
+    min_shipment NUMERIC NOT NULL CHECK (min_shipment >= 0),
+    CONSTRAINT chk_route CHECK (
+        fromLocationId <> toLocationId
+    )
 );
 
 
