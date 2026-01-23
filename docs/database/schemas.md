@@ -30,7 +30,7 @@ The Products table stores all items that can be transported or stored. Each prod
 
 Storage Units ->
 
-The Storage Units table represents storage facilities inside warehouses. Each storage unit belongs to a warehouse location and has its own temperature range and maximum capacity.
+Each storage unit belongs to a warehouse location and has its own temperature range and maximum capacity.
 
 - Primary Key: id (UUID)
 - Attributes: location_id (foreign key referencing Locations), minimum temperature, maximum temperature, capacity (numeric, must be positive)
@@ -46,7 +46,8 @@ The Storage Units table represents storage facilities inside warehouses. Each st
 
 Routes ->
 
-The Routes table defines directed transport routes between two locations. Each route has a maximum capacity and a minimum shipment requirement.
+The Routes table is a relation between two locations. Each route has a maximum capacity and a minimum shipment requirement.
+
 - Primary Key: id (UUID)
 - Attributes: from_id (foreign key referencing Locations), to_id (foreign key referencing Locations), capacity (numeric, must be positive), minimum shipment (numeric, must be non‑negative)
 
