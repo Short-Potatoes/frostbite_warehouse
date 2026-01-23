@@ -1,11 +1,5 @@
-// tests/integration/validation.test.js
 const request = require('supertest');
 const app = require('../../index');
-
-/**
- * These tests validate the Temperature and Network validation endpoints.
- * They assume the seed data has been created from seed.test.js
- */
 
 describe('Validation Endpoints', () => {
   
@@ -32,7 +26,6 @@ describe('Validation Endpoints', () => {
       expect(response.status).toBe(200);
       expect(response.body.valid).toBe(false);
       
-      // Optional: Check for detailed issues
       if (response.body.issues) {
         expect(Array.isArray(response.body.issues)).toBe(true);
         expect(response.body.issues.length).toBeGreaterThan(0);
