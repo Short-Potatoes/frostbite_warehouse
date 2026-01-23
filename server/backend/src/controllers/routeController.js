@@ -20,6 +20,10 @@ class RouteController {
       const route = await RouteModel.create(fromLocationId, toLocationId, capacity, minShipment);
       res.status(201).json(route);
     } catch (error) {
+      // Check if this is a database trigger/constraint violation
+      if (error.message && (error.message.includes('Invalid route') || error.message.includes('PRODUCER') || error.message.includes('WAREHOUSE') || error.message.includes('RETAILER') || error.message.includes('HOSPITAL'))) {
+        return res.status(400).json({ error: error.message });
+      }
       res.status(500).json({ error: error.message });
     }
   }
