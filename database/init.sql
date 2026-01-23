@@ -1,4 +1,3 @@
-
 CREATE TABLE location (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
@@ -30,9 +29,7 @@ CREATE TABLE routes (
     capacity NUMERIC NOT NULL CHECK (capacity > 0),
     min_shipment NUMERIC NOT NULL CHECK (min_shipment >= 0)
 );
--- if from -> producer to -> warehouse
--- if from -> warehouse to -> retailer or hospital 
--- other configs not valid
+
 
 
 CREATE TABLE demands (
