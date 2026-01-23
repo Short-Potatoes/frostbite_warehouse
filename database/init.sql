@@ -24,13 +24,10 @@ CREATE TABLE storage_unit (
 
 CREATE TABLE routes (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    from_id UUID NOT NULL REFERENCES location(id) ON DELETE CASCADE, -- need to write trigger
+    from_id UUID NOT NULL REFERENCES location(id) ON DELETE CASCADE,
     to_id UUID NOT NULL REFERENCES location(id) ON DELETE CASCADE,
     capacity NUMERIC NOT NULL CHECK (capacity > 0),
-    min_shipment NUMERIC NOT NULL CHECK (min_shipment >= 0),
-    CONSTRAINT chk_route CHECK (
-        fromLocationId <> toLocationId
-    )
+    min_shipment NUMERIC NOT NULL CHECK (min_shipment >= 0)
 );
 
 
