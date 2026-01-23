@@ -18,7 +18,7 @@ class ValidationModel {
       WHERE d.date = $1
     `;
     
-    const demands = await pool.query(query);
+    const demands = await pool.query(query, [date]);
     return demands.rows;
   }
 
@@ -68,6 +68,11 @@ class ValidationModel {
 
   static async getStorageUnits() {
     const result = await pool.query('SELECT * FROM storage_unit');
+    return result.rows;
+  }
+
+  static async getAllLocations() {
+    const result = await pool.query('SELECT * FROM location');
     return result.rows;
   }
 }

@@ -23,13 +23,12 @@ class ValidationController {
           const storageUnits = await ValidationModel.getStorageUnitsForWarehouse(warehouse.id);
           
           const compatible = storageUnits.some(unit => 
-            unit.min_temperature <= demand.product_min_temp && 
-            unit.max_temperature >= demand.product_max_temp
+            demand.product_min_temp >= unit.min_temperature && 
+            demand.product_max_temp <= unit.max_temperature
           );
           
           if (compatible) {
             canStore = true;
-            break;
           } else {
             incompatibleWarehouses.push(warehouse.name);
           }
@@ -63,37 +62,82 @@ class ValidationController {
       const demands = await ValidationModel.getDemandsForDate(date);
       const routes = await ValidationModel.getRoutes();
       const storageUnits = await ValidationModel.getStorageUnits();
+      const locations = await ValidationModel.getAllLocations();
 
-      const routeUsage = {};
-      const storageUsage = {};
       const issues = new Set();
       const minCapacityViolations = [];
+
+      const demandsByLocation = {};
+      for (const demand of demands) {
+        if (!demandsByLocation[demand.location_id]) {
+          demandsByLocation[demand.location_id] = [];
+        }
+        demandsByLocation[demand.location_id].push(demand);
+      }
+
+      for (const locationId in demandsByLocation) {
+        const locationDemands = demandsByLocation[locationId];
+        const totalMaxDemand = locationDemands.reduce((sum, d) => sum + d.max_quantity, 0);
+        
+        const applicableRoutes = routes.filter(r => r.to_id === locationId);
+        
+        if (applicableRoutes.length === 0) continue;
+
+        let canBeFulfilled = false;
+        for (const route of applicableRoutes) {
+          if (totalMaxDemand >= route.min_shipment) {
+            canBeFulfilled = true;
+            break;
+          }
+        }
+
+        if (!canBeFulfilled) {
+          issues.add('MIN_CAPACITY_VIOLATION');
+          
+          for (const route of applicableRoutes) {
+            const fromLoc = locations.find(l => l.id === route.from_id);
+            const toLoc = locations.find(l => l.id === route.to_id);
+            
+            minCapacityViolations.push({
+              from: fromLoc?.name || route.from_id,
+              to: toLoc?.name || route.to_id,
+              used_capacity: totalMaxDemand,
+              minShipment: route.min_shipment
+            });
+          }
+        }
+      }
+
+      const routeUsage = {};
+      const warehouseUsage = {};
 
       for (const route of routes) {
         routeUsage[route.id] = 0;
       }
 
-      for (const unit of storageUnits) {
-        if (!storageUsage[unit.location_id]) {
-          storageUsage[unit.location_id] = {};
-        }
-        storageUsage[unit.location_id][unit.id] = 0;
-      }
-
-      for (const demand of demands) {
-        const applicableRoutes = routes.filter(r => r.to_id === demand.location_id);
+      for (const locationId in demandsByLocation) {
+        const locationDemands = demandsByLocation[locationId];
+        const totalMaxDemand = locationDemands.reduce((sum, d) => sum + d.max_quantity, 0);
+        
+        const applicableRoutes = routes.filter(r => r.to_id === locationId);
         
         if (applicableRoutes.length === 0) continue;
 
-        const demandAmount = demand.min_quantity;
-
-        for (const route of applicableRoutes) {
-          routeUsage[route.id] += demandAmount;
-
-          const warehouseUnits = storageUnits.filter(u => u.location_id === route.from_id);
-          for (const unit of warehouseUnits) {
-            storageUsage[route.from_id][unit.id] += demandAmount;
+        let remainingDemand = totalMaxDemand;
+        const sortedRoutes = [...applicableRoutes].sort((a, b) => b.capacity - a.capacity);
+        
+        for (const route of sortedRoutes) {
+          if (remainingDemand <= 0) break;
+          
+          const allocation = remainingDemand;
+          routeUsage[route.id] += allocation;
+          
+          if (!warehouseUsage[route.from_id]) {
+            warehouseUsage[route.from_id] = 0;
           }
+          warehouseUsage[route.from_id] += allocation;
+          
+          remainingDemand = 0;
         }
       }
 
@@ -103,33 +147,14 @@ class ValidationController {
         if (usage > route.capacity) {
           issues.add('MAX_CAPACITY_VIOLATION');
         }
-        
-        if (usage > 0 && usage < route.min_shipment) {
-          issues.add('MIN_CAPACITY_VIOLATION');
-          
-          const fromLocation = await ValidationModel.getWarehousesOnRoute(route.to_id);
-          const fromName = fromLocation.find(l => l.id === route.from_id)?.name || 'Unknown';
-          
-          minCapacityViolations.push({
-            from: fromName,
-            to: route.to_id,
-            used_capacity: usage,
-            minShipment: route.min_shipment
-          });
-        }
       }
 
-      for (const locationId in storageUsage) {
-        let totalCapacity = 0;
-        let totalUsage = 0;
-
-        for (const unitId in storageUsage[locationId]) {
-          const unit = storageUnits.find(u => u.id === unitId);
-          totalCapacity += unit.capacity;
-          totalUsage += storageUsage[locationId][unitId];
-        }
-
-        if (totalUsage > totalCapacity) {
+      for (const warehouseId in warehouseUsage) {
+        const usage = warehouseUsage[warehouseId];
+        const warehouseUnits = storageUnits.filter(u => u.location_id === warehouseId);
+        const totalCapacity = warehouseUnits.reduce((sum, u) => sum + u.capacity, 0);
+        
+        if (usage > totalCapacity) {
           issues.add('MAX_CAPACITY_VIOLATION');
         }
       }
