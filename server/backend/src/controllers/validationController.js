@@ -9,6 +9,17 @@ class ValidationController {
         return res.status(400).json({ error: 'Date is required' });
       }
 
+    
+      const dateRegex = /^\d{4}-\d{2}-\d{2}(T.*)?$/;
+      if (!dateRegex.test(date)) {
+        return res.status(400).json({ error: 'Invalid date format' });
+      }
+
+      const parsedDate = new Date(date);
+      if (isNaN(parsedDate.getTime())) {
+        return res.status(400).json({ error: 'Invalid date format' });
+      }
+
       const demands = await ValidationModel.validateTemperature(date);
       
       const issues = [];
@@ -23,8 +34,8 @@ class ValidationController {
           const storageUnits = await ValidationModel.getStorageUnitsForWarehouse(warehouse.id);
           
           const compatible = storageUnits.some(unit => 
-            demand.product_min_temp >= unit.min_temperature && 
-            demand.product_max_temp <= unit.max_temperature
+            Number(demand.product_min_temp) >= Number(unit.min_temperature) && 
+            Number(demand.product_max_temp) <= Number(unit.max_temperature)
           );
           
           if (compatible) {
@@ -59,6 +70,17 @@ class ValidationController {
         return res.status(400).json({ error: 'Date is required' });
       }
 
+      
+      const dateRegex = /^\d{4}-\d{2}-\d{2}(T.*)?$/;
+      if (!dateRegex.test(date)) {
+        return res.status(400).json({ error: 'Invalid date format' });
+      }
+
+      const parsedDate = new Date(date);
+      if (isNaN(parsedDate.getTime())) {
+        return res.status(400).json({ error: 'Invalid date format' });
+      }
+
       const demands = await ValidationModel.getDemandsForDate(date);
       const routes = await ValidationModel.getRoutes();
       const storageUnits = await ValidationModel.getStorageUnits();
@@ -77,7 +99,7 @@ class ValidationController {
 
       for (const locationId in demandsByLocation) {
         const locationDemands = demandsByLocation[locationId];
-        const totalMaxDemand = locationDemands.reduce((sum, d) => sum + d.max_quantity, 0);
+        const totalMaxDemand = locationDemands.reduce((sum, d) => sum + Number(d.max_quantity), 0);
         
         const applicableRoutes = routes.filter(r => r.to_id === locationId);
         
@@ -85,7 +107,7 @@ class ValidationController {
 
         let canBeFulfilled = false;
         for (const route of applicableRoutes) {
-          if (totalMaxDemand >= route.min_shipment) {
+          if (totalMaxDemand >= Number(route.min_shipment)) {
             canBeFulfilled = true;
             break;
           }
@@ -117,14 +139,14 @@ class ValidationController {
 
       for (const locationId in demandsByLocation) {
         const locationDemands = demandsByLocation[locationId];
-        const totalMaxDemand = locationDemands.reduce((sum, d) => sum + d.max_quantity, 0);
+        const totalMaxDemand = locationDemands.reduce((sum, d) => sum + Number(d.max_quantity), 0);
         
         const applicableRoutes = routes.filter(r => r.to_id === locationId);
         
         if (applicableRoutes.length === 0) continue;
 
         let remainingDemand = totalMaxDemand;
-        const sortedRoutes = [...applicableRoutes].sort((a, b) => b.capacity - a.capacity);
+        const sortedRoutes = [...applicableRoutes].sort((a, b) => Number(b.capacity) - Number(a.capacity));
         
         for (const route of sortedRoutes) {
           if (remainingDemand <= 0) break;
@@ -142,9 +164,9 @@ class ValidationController {
       }
 
       for (const route of routes) {
-        const usage = routeUsage[route.id];
+        const usage = routeUsage[route.id] || 0;
         
-        if (usage > route.capacity) {
+        if (usage > Number(route.capacity)) {
           issues.add('MAX_CAPACITY_VIOLATION');
         }
       }
@@ -152,7 +174,7 @@ class ValidationController {
       for (const warehouseId in warehouseUsage) {
         const usage = warehouseUsage[warehouseId];
         const warehouseUnits = storageUnits.filter(u => u.location_id === warehouseId);
-        const totalCapacity = warehouseUnits.reduce((sum, u) => sum + u.capacity, 0);
+        const totalCapacity = warehouseUnits.reduce((sum, u) => sum + Number(u.capacity), 0);
         
         if (usage > totalCapacity) {
           issues.add('MAX_CAPACITY_VIOLATION');

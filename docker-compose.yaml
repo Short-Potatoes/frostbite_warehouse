@@ -5,14 +5,14 @@ services:
     environment:
       POSTGRES_USER: admin
       POSTGRES_PASSWORD: admin123
-      POSTGRES_DB: frostbyte
+      POSTGRES_DB: frostbite_warehouse
     volumes:
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin -d frostbyte"]
+      test: ["CMD-SHELL", "pg_isready -U admin -d frostbite_warehouse"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -27,7 +27,7 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 5432
-      DB_NAME: frostbyte
+      DB_NAME: frostbite_warehouse
       DB_USER: admin
       DB_PASSWORD: admin123
     depends_on:
