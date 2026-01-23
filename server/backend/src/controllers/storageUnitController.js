@@ -20,6 +20,10 @@ class StorageUnitController {
       const storageUnit = await StorageUnitModel.create(locationId, minTemperature, maxTemperature, capacity);
       res.status(201).json(storageUnit);
     } catch (error) {
+      // Check if this is a database trigger/constraint violation
+      if (error.message && (error.message.includes('Storage units') || error.message.includes('WAREHOUSE'))) {
+        return res.status(400).json({ error: error.message });
+      }
       res.status(500).json({ error: error.message });
     }
   }
