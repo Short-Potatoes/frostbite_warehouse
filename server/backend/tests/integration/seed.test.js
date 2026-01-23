@@ -1,11 +1,9 @@
-// tests/integration/seed.test.js
 const request = require('supertest');
 const app = require('../../index');
 const testData = require('../fixtures/testData');
 
 describe('Seed APIs - Create Locations, Products, Storage Units, Routes, and Demands', () => {
   
-  // ==================== LOCATIONS ====================
   
   describe('Create Locations', () => {
     
@@ -161,7 +159,6 @@ describe('Seed APIs - Create Locations, Products, Storage Units, Routes, and Dem
     });
   });
 
-  // ==================== PRODUCTS ====================
 
   describe('Create Products', () => {
     it('should create Frozen Vaccine (PR1)', async () => {
@@ -232,7 +229,6 @@ describe('Seed APIs - Create Locations, Products, Storage Units, Routes, and Dem
     });
   });
 
-  // ==================== STORAGE UNITS ====================
 
   describe('Create Storage Units', () => {
     
@@ -340,7 +336,6 @@ describe('Seed APIs - Create Locations, Products, Storage Units, Routes, and Dem
     });
   });
 
-  // ==================== ROUTES ====================
 
   describe('Create Routes', () => {
     
@@ -530,7 +525,6 @@ describe('Seed APIs - Create Locations, Products, Storage Units, Routes, and Dem
     });
   });
 
-  // ==================== DEMANDS ====================
 
   describe('Create Demands', () => {
     

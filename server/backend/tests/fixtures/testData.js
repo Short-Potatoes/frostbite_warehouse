@@ -1,6 +1,3 @@
-// tests/fixtures/testData.js
-// This file maintains the UUID mappings for seed data
-
 const testData = {
   locations: {
     // Producers
