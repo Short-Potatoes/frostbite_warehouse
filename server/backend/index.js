@@ -1,14 +1,14 @@
 const express = require('express');
 const cors = require('cors');
-const pool = require('./config/db');
+const pool = require('./src/config/db');
 
-const locationRoutes = require('./routes/locationRoutes');
-const productRoutes = require('./routes/productRoutes');
-const storageUnitRoutes = require('./routes/storageUnitRoutes');
-const routeRoutes = require('./routes/routeRoutes');
-const demandRoutes = require('./routes/demandRoutes');
-const tempRoutes = require('./routes/tempRoutes');
-const networkRoutes = require('./routes/networkRoutes');
+const locationRoutes = require('./src/routes/locationRoutes');
+const productRoutes = require('./src/routes/productRoutes');
+const storageUnitRoutes = require('./src/routes/storageUnitRoutes');
+const routeRoutes = require('./src/routes/routeRoutes');
+const demandRoutes = require('./src/routes/demandRoutes');
+const tempRoutes = require('./src/routes/tempRoutes');
+const networkRoutes = require('./src/routes/networkRoutes');
 
 const app = express();
 const PORT = 8000;
