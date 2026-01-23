@@ -7,6 +7,9 @@ In the future, we might implement a service mesh. Howerver currently FrostByte's
 
 Similiarly, if services are owned by different teams, we can move to polyrepo. For this, we would need the data and exact workload of FrostByte to determine whether monorepo or polyrepo structure would be better.
 
+Currently, I've kept network summary in the validation service because it is static, and do not enforce any rule or own any tables in database schema. We can add a network service if network becomes stateful (real time positions of vehicles, dynamic capacity updates etc), or if multiple tasks are needed for this i.e analytics, report production etc.
+
+
 - All data ownership is isolated in our structure.
 - Each microservice will run in its own container with its own database container.
 - Validation Service is computation-only.
