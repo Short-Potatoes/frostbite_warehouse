@@ -1,20 +1,20 @@
 const express = require('express');
 const cors = require('cors');
-const { Pool } = require('pg');
+const pool = require('./config/db');
+
+const locationRoutes = require('./routes/locationRoutes');
+const productRoutes = require('./routes/productRoutes');
+const storageUnitRoutes = require('./routes/storageUnitRoutes');
+const routeRoutes = require('./routes/routeRoutes');
+const demandRoutes = require('./routes/demandRoutes');
+const tempRoutes = require('./routes/tempRoutes');
+const networkRoutes = require('./routes/networkRoutes');
 
 const app = express();
 const PORT = 8000;
 
 app.use(cors());
 app.use(express.json());
-
-const pool = new Pool({
-  host: process.env.DB_HOST || 'db',
-  port: process.env.DB_PORT || 5432,
-  database: process.env.DB_NAME || 'frostbyte',
-  user: process.env.DB_USER || 'admin',
-  password: process.env.DB_PASSWORD || 'admin123'
-});
 
 app.get('/', async (req, res) => {
   try {
@@ -42,6 +42,14 @@ app.get('/health', async (req, res) => {
     res.status(503).json({ status: 'unhealthy', database: 'disconnected' });
   }
 });
+
+app.use('/locations', locationRoutes);
+app.use('/products', productRoutes);
+app.use('/storage-units', storageUnitRoutes);
+app.use('/routes', routeRoutes);
+app.use('/demands', demandRoutes);
+app.use('/temps', tempRoutes);
+app.use('/network', networkRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
